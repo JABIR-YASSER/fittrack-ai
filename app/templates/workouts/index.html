@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Workouts — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-3">
+  <div>
+    <h1 class="page-title"><i class="bi bi-activity me-2"></i>Workout History</h1>
+    <p class="page-subtitle">All your logged sessions</p>
+  </div>
+  <a href="{{ url_for('workouts.add') }}" class="btn btn-cyber">
+    <i class="bi bi-plus me-1"></i>Log Workout
+  </a>
+</div>
+
+<!-- Filter bar -->
+<div class="glass-card mb-4">
+  <div class="card-body-custom py-3">
+    <form method="GET" action="{{ url_for('workouts.index') }}" class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="text-muted small me-1">Filter by:</span>
+      {% for val, label in categories %}
+      <a href="{{ url_for('workouts.index', category=val) }}"
+         class="badge-cyber badge-{{ val }} text-decoration-none
+                {% if category_filter == val %}opacity-100{% else %}opacity-75{% endif %}"
+         style="cursor:pointer; padding:0.45em 1em;">
+        {{ label }}
+      </a>
+      {% endfor %}
+      {% if category_filter %}
+      <a href="{{ url_for('workouts.index') }}" class="btn-cyber-outline btn btn-sm py-1">
+        <i class="bi bi-x me-1"></i>Clear
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<!-- Workout table -->
+<div class="glass-card">
+  <div class="card-body-custom p-0">
+    {% if workouts %}
+    <div class="table-responsive">
+      <table class="table-cyber w-100" aria-label="Workout history">
+        <thead>
+          <tr>
+            <th>Exercise</th>
+            <th>Category</th>
+            <th>Muscle</th>
+            <th>Sets × Reps</th>
+            <th>Weight</th>
+            <th>Calories</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in workouts %}
+          <tr class="fade-in-up">
+            <td>
+              {{ w.exercise }}
+              {% if w.notes %}
+              <i class="bi bi-chat-text text-muted ms-1" title="{{ w.notes }}"
+                 data-bs-toggle="tooltip" data-bs-placement="top"></i>
+              {% endif %}
+            </td>
+            <td><span class="badge-cyber badge-{{ w.category }}">{{ w.category }}</span></td>
+            <td>{{ w.muscle_group.title() if w.muscle_group else '—' }}</td>
+            <td>{{ w.sets or '—' }} × {{ w.reps or '—' }}</td>
+            <td>{{ (w.weight_kg|string + ' kg') if w.weight_kg else '—' }}</td>
+            <td>🔥 {{ w.calories }}</td>
+            <td style="white-space:nowrap">{{ w.date.strftime('%b %d, %Y') }}</td>
+            <td style="white-space:nowrap">
+              <a href="{{ url_for('workouts.edit', workout_id=w.id) }}"
+                 class="btn-cyber-outline btn btn-sm py-1 px-2 me-1">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST" action="{{ url_for('workouts.delete', workout_id=w.id) }}"
+                    style="display:inline"
+                    onsubmit="return confirm('Delete this workout?')">
+                {{ csrf_token_field() if csrf_token_field is defined else '' }}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger-cyber py-1 px-2">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="d-flex justify-content-center py-3">
+      <nav aria-label="Workout pages">
+        <ul class="pagination mb-0">
+          {% if pagination.has_prev %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('workouts.index', page=pagination.prev_num, category=category_filter) }}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+          {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('workouts.index', page=p, category=category_filter) }}">{{ p }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          {% if pagination.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('workouts.index', page=pagination.next_num, category=category_filter) }}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+      <div style="font-size:3rem; margin-bottom:1rem">💪</div>
+      <p class="text-muted">
+        {% if category_filter %}No {{ category_filter }} workouts found.{% else %}No workouts logged yet.{% endif %}
+      </p>
+      <a href="{{ url_for('workouts.add') }}" class="btn btn-cyber mt-2">Log Your First Workout</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Bootstrap tooltips
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    new bootstrap.Tooltip(el);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}500 — Server Error — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <div style="font-size:6rem; line-height:1; margin-bottom:1rem">⚡</div>
+  <h1 class="page-title" style="font-size:4rem; color:var(--neon-orange)">500</h1>
+  <p class="page-subtitle" style="font-size:1.1rem">Something went wrong on our end. We're on it!</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-cyber mt-3 px-4">
+    <i class="bi bi-arrow-left me-2"></i>Go Back
+  </a>
+</div>
+{% endblock %}

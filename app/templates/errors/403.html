@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}403 — Forbidden — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <div style="font-size:6rem; line-height:1; margin-bottom:1rem">🔒</div>
+  <h1 class="page-title" style="font-size:4rem; color:var(--danger)">403</h1>
+  <p class="page-subtitle" style="font-size:1.1rem">You don't have permission to access this resource.</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-cyber mt-3 px-4">
+    <i class="bi bi-house me-2"></i>Back to Dashboard
+  </a>
+</div>
+{% endblock %}

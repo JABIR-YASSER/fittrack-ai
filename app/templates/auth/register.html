@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Register — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card fade-in-up">
+
+    <div class="auth-logo">
+      <div class="logo-icon">💪</div>
+      <div class="auth-title">Start your journey</div>
+      <div class="auth-subtitle">Create your free FitTrack AI account</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        <label class="form-label-cyber" for="username">Username</label>
+        {{ form.username(class="form-control-cyber form-control",
+                         id="username",
+                         placeholder="e.g. john_doe",
+                         autocomplete="username") }}
+        {% if form.username.errors %}
+          <div class="invalid-feedback d-block">{{ form.username.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-cyber" for="email">Email</label>
+        {{ form.email(class="form-control-cyber form-control",
+                      id="email",
+                      placeholder="you@example.com",
+                      autocomplete="email") }}
+        {% if form.email.errors %}
+          <div class="invalid-feedback d-block">{{ form.email.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-cyber" for="password">Password</label>
+        {{ form.password(class="form-control-cyber form-control",
+                          id="password",
+                          placeholder="At least 6 characters",
+                          autocomplete="new-password") }}
+        {% if form.password.errors %}
+          <div class="invalid-feedback d-block">{{ form.password.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-cyber" for="confirm_password">Confirm Password</label>
+        {{ form.confirm_password(class="form-control-cyber form-control",
+                                  id="confirm_password",
+                                  placeholder="Repeat password",
+                                  autocomplete="new-password") }}
+        {% if form.confirm_password.errors %}
+          <div class="invalid-feedback d-block">{{ form.confirm_password.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="d-grid">
+        {{ form.submit(class="btn btn-cyber w-100 py-2") }}
+      </div>
+    </form>
+
+    <hr class="cyber-divider">
+
+    <p class="text-center text-muted small mb-0">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}" class="text-decoration-none" style="color: var(--accent-light)">
+        Sign in
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'workouts/_form_macro.html' import render_form %}
+{% block title %}Edit Workout — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-pencil-square me-2"></i>Edit Workout</h1>
+  <p class="page-subtitle">Update your session — {{ workout.exercise }}</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card">
+      <div class="card-body-custom">
+        {{ render_form(form, url_for('workouts.edit', workout_id=workout.id)) }}
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="glass-card mt-3" style="border-color: rgba(239,68,68,0.25);">
+      <div class="card-body-custom">
+        <h6 class="text-danger mb-2"><i class="bi bi-trash me-1"></i>Delete Workout</h6>
+        <p class="text-muted small mb-3">This action cannot be undone.</p>
+        <form method="POST" action="{{ url_for('workouts.delete', workout_id=workout.id) }}"
+              onsubmit="return confirm('Delete this workout permanently?')">
+          {{ form.hidden_tag() }}
+          <button type="submit" class="btn btn-danger-cyber">
+            <i class="bi bi-trash me-1"></i>Delete Permanently
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const EXERCISE_SUGGESTIONS = {{ suggestions|tojson }};
+</script>
+{% endblock %}

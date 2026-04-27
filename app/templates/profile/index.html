@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %}Profile & Settings — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-person me-2"></i>Profile &amp; Settings</h1>
+  <p class="page-subtitle">Manage your goals and personal information.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <!-- User Card -->
+    <div class="glass-card text-center py-5 mb-4">
+      <div class="card-body-custom">
+        <div class="d-inline-flex position-relative mb-3">
+          {% if current_user.avatar_path %}
+          <img src="{{ url_for('static', filename=current_user.avatar_path) }}" 
+               alt="Avatar" class="avatar" style="object-fit:cover; border: 3px solid var(--accent)">
+          <form action="{{ url_for('profile.delete_avatar') }}" method="POST" class="position-absolute" style="bottom:-10px; right:-10px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-danger rounded-circle" title="Remove Profile Picture"
+                    onclick="return confirm('Are you sure you want to remove your profile picture?');">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+          {% else %}
+          <div class="avatar mx-auto">{{ current_user.username[0].upper() }}</div>
+          {% endif %}
+        </div>
+        <h3 class="fw-bold" style="color:var(--text-primary)">{{ current_user.username }}</h3>
+        <p class="text-muted">{{ current_user.email }}</p>
+        <span class="badge-cyber badge-cardio mb-3">
+          {{ current_user.goal.replace('_',' ').title() if current_user.goal else 'Stay Fit' }}
+        </span>
+        <hr class="cyber-divider mx-4">
+        <div class="text-start px-4">
+          <p class="mb-1"><span class="text-muted small">Fitness Level:</span> <strong class="float-end">{{ current_user.fitness_level.title() if current_user.fitness_level else 'Beginner' }}</strong></p>
+          <p class="mb-1"><span class="text-muted small">BMI:</span> <strong class="float-end">{{ current_user.bmi|default('N/A') }} ({{ current_user.bmi_category }})</strong></p>
+          <p class="mb-1"><span class="text-muted small">Joined:</span> <strong class="float-end">{{ current_user.created_at.strftime('%Y-%m-%d') }}</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="glass-card">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-graph-up me-2"></i>Quick Stats</h5>
+      </div>
+      <div class="card-body-custom">
+        <p class="mb-2"><span class="text-muted"><i class="bi bi-activity text-primary me-2"></i>Total Workouts:</span> <span class="float-end fw-bold">{{ stats.total_workouts }}</span></p>
+        <p class="mb-2"><span class="text-muted"><i class="bi bi-fire text-danger me-2"></i>Total Calories:</span> <span class="float-end fw-bold">{{ stats.total_calories }}</span></p>
+        <p class="mb-0"><span class="text-muted"><i class="bi bi-heart-fill text-danger me-2"></i>Fav. Exercise:</span> <span class="float-end fw-bold">{{ stats.fav_exercise }}</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-sliders me-2"></i>Edit Profile</h5>
+      </div>
+      <div class="card-body-custom">
+        <form method="POST" action="" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          
+          <div class="row g-3 mb-4">
+             <div class="col-md-6">
+                 {{ form.avatar.label(class="form-label-cyber") }}
+                 {{ form.avatar(class="form-control-cyber") }}
+                 {% if form.avatar.errors %}
+                   {% for error in form.avatar.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                 {% endif %}
+                 <small class="text-muted d-block mt-1">Leave blank to keep current avatar. JPG, PNG or WEBP only. Image will be cropped to square.</small>
+             </div>
+          </div>
+
+          <hr class="cyber-divider">
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              {{ form.weight.label(class="form-label-cyber") }}
+              {{ form.weight(class="form-control-cyber", placeholder="e.g. 75.5") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.height.label(class="form-label-cyber") }}
+              {{ form.height(class="form-control-cyber", placeholder="e.g. 180") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.age.label(class="form-label-cyber") }}
+              {{ form.age(class="form-control-cyber") }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ form.gender.label(class="form-label-cyber") }}
+              {{ form.gender(class="form-select-cyber") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.fitness_level.label(class="form-label-cyber") }}
+              {{ form.fitness_level(class="form-select-cyber") }}
+            </div>
+          </div>
+
+          <h5 class="mt-4 mb-3" style="color:var(--text-primary)"><i class="bi bi-geo-alt me-2"></i>Select Main Goal</h5>
+          
+          <div class="row g-3 mb-4">
+            {% for value, label in goals %}
+            <div class="col-md-6">
+              <label class="w-100" style="cursor:pointer">
+                <input type="radio" name="goal" value="{{ value }}" 
+                       class="d-none goal-radio" {% if current_user.goal == value %}checked{% endif %}>
+                <div class="ai-card goal-card text-center py-3 {% if current_user.goal == value %}active{% endif %}">
+                  <div class="fw-bold">{{ label }}</div>
+                </div>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="text-end">
+            <button type="submit" class="btn btn-cyber px-5">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Achievements -->
+<div class="text-center mt-5 mb-3">
+  <h3><i class="bi bi-trophy" style="color:var(--warning)"></i> Badge Collection</h3>
+</div>
+<div class="glass-card mb-5">
+    <div class="card-body-custom">
+        <div class="d-flex overflow-auto pb-2 gap-4 justify-content-lg-center" style="white-space:nowrap;">
+            {% for a in achievements %}
+            <div class="text-center" style="min-width: 80px;">
+                <div class="achievement-icon" style="font-size:2.5rem; filter: {% if a.unlocked %}drop-shadow(0 0 6px {{a.color}}){% else %}grayscale(1) opacity(40%){% endif %}; margin-bottom: 0.5rem">
+                    {{ a.icon }}
+                </div>
+                <small class="d-block" style="color: {% if a.unlocked %}var(--text-primary){% else %}var(--text-muted){% endif %}">
+                    {{ a.name }}
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-3">
+             <a href="{{ url_for('achievements.index') }}" class="btn btn-sm btn-cyber-outline">View All Badges</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.goal-card {
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+.goal-card:hover {
+  border-color: rgba(99,102,241,0.5);
+  background: rgba(99,102,241,0.05);
+}
+.goal-card.active {
+  background: rgba(99,102,241,0.15);
+  border-color: var(--accent);
+  box-shadow: 0 0 15px rgba(99,102,241,0.2);
+}
+</style>
+<script>
+document.querySelectorAll('.goal-radio').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('active'));
+    if (e.target.checked) {
+      e.target.nextElementSibling.classList.add('active');
+    }
+  });
+});
+</script>
+{% endblock %}

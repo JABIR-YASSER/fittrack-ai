@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}AI Coach — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-cpu me-2"></i>AI Coach</h1>
+  <p class="page-subtitle">Personalised intelligence — rules engine + ML analysis</p>
+</div>
+
+<!-- ── ML Profile Card ────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+
+  <!-- Score Ring + Cluster -->
+  <div class="col-lg-4">
+    <div class="glass-card h-100" style="background:linear-gradient(135deg,var(--bg-card),rgba(99,102,241,0.06))">
+      <div class="card-body-custom text-center py-4">
+        <p class="text-muted small text-uppercase fw-semibold mb-3">Consistency Score</p>
+        <div class="score-ring mx-auto">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none"
+                    stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+            <circle id="score-ring-circle" cx="70" cy="70" r="58" fill="none"
+                    stroke="url(#scoreGrad)" stroke-width="10" stroke-linecap="round"
+                    data-score="{{ recs.score }}"/>
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#6366f1"/>
+                <stop offset="100%" style="stop-color:#00f5a0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="score-text">
+            <span class="score-number">{{ recs.score }}</span>
+            <span class="score-label">/ 100</span>
+          </div>
+        </div>
+        <hr class="cyber-divider">
+        <!-- ML Cluster -->
+        <div style="font-size:2rem">{{ ml.get('cluster_icon', '🌱') }}</div>
+        <p class="fw-semibold mt-1 mb-0" style="color:var(--accent-light)">{{ ml.cluster_label }}</p>
+        <p class="text-muted small">{{ ml.cluster_description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trend + Weekly Comparison -->
+  <div class="col-lg-4">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-graph-up me-2" style="color:var(--neon-green)"></i>Performance Trend</h5>
+      </div>
+      <div class="card-body-custom">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <div class="stat-label">Calorie Trend</div>
+            <div class="stat-value" style="font-size:1.3rem">{{ ml.trend_label }}</div>
+          </div>
+          <div class="text-end">
+            <div class="stat-label">Predicted Next Week</div>
+            <div class="stat-value" style="font-size:1.3rem;color:var(--neon-green)">
+              {{ ml.next_week_prediction | int }} kcal
+            </div>
+          </div>
+        </div>
+        <hr class="cyber-divider">
+        <div class="stat-label mb-2">This Week vs Last Week</div>
+        <div class="d-flex justify-content-between">
+          <div>
+            <div class="text-muted small">This week</div>
+            <div class="fw-semibold">{{ ml.weekly_comparison.this_week }} kcal</div>
+          </div>
+          <div class="text-center">
+            {% set d = ml.weekly_comparison.delta_pct %}
+            <div class="fw-semibold" style="color:{% if d > 0 %}var(--neon-green){% elif d < 0 %}var(--danger){% else %}var(--text-muted){% endif %}">
+              {% if d > 0 %}↑{% elif d < 0 %}↓{% else %}→{% endif %}
+              {{ d|abs }}%
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="text-muted small">Last week</div>
+            <div class="fw-semibold">{{ ml.weekly_comparison.last_week }} kcal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goal Advice Cards -->
+  <div class="col-lg-4">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-lightbulb me-2" style="color:var(--warning)"></i>Goal Advice
+          <span class="badge-cyber badge-cardio ms-2">{{ current_user.goal.replace('_',' ').title() if current_user.goal else 'General' }}</span>
+        </h5>
+      </div>
+      <div class="card-body-custom">
+        {% for card in recs.advice %}
+        <div class="ai-card mb-2">
+          <div class="ai-icon">{{ card.icon }}</div>
+          <div class="ai-title">{{ card.title }}</div>
+          <div class="ai-text mt-1">{{ card.text }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Warnings ───────────────────────────────────────────────────────────── -->
+{% if recs.warnings %}
+<div class="mb-4">
+  {% for w in recs.warnings %}
+  <div class="warning-banner mb-2">{{ w }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── Exercise Trends (ML) ───────────────────────────────────────────────── -->
+{% if ml.exercise_trends %}
+<div class="glass-card mb-4">
+  <div class="card-header-custom">
+    <h5><i class="bi bi-activity me-2" style="color:var(--accent-light)"></i>ML — Exercise Progression Trends</h5>
+  </div>
+  <div class="card-body-custom">
+    <div class="row g-3">
+      {% for ex in ml.exercise_trends %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ai-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="ai-title">{{ ex.exercise }}</div>
+            <span class="badge-cyber {% if '↑' in ex.trend %}badge-cardio{% elif '↓' in ex.trend %}badge-hiit{% else %}badge-strength{% endif %} ms-2">
+              {{ ex.trend }}
+            </span>
+          </div>
+          <div class="ai-text mt-1">
+            Slope: {{ ex.slope }} kg×rep/day &bull; {{ ex.sessions }} sessions analyzed
+          </div>
+          <div class="progress-cyber mt-2" style="height:4px">
+            <div class="progress-bar-cyber"
+                 style="width:{{ [ex.sessions * 10, 100]|min }}%"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Suggestions + Muscle Gaps ─────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-stars me-2" style="color:var(--accent-light)"></i>Suggested Workouts</h5>
+      </div>
+      <div class="card-body-custom">
+        {% if recs.suggested_workouts %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for ex in recs.suggested_workouts %}
+          <a href="{{ url_for('workouts.add') }}" class="workout-pill text-decoration-none">
+            <i class="bi bi-lightning-charge-fill" style="color:var(--accent-light)"></i>{{ ex }}
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small">Keep logging workouts for personalised suggestions!</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-exclamation-circle me-2" style="color:var(--warning)"></i>Muscle Groups to Train</h5>
+      </div>
+      <div class="card-body-custom">
+        {% if recs.muscle_gaps %}
+        <div class="row g-2">
+          {% for gap in recs.muscle_gaps %}
+          <div class="col-6">
+            <div class="muscle-gap-tag">
+              <strong class="d-block">{{ gap.muscle }}</strong>
+              <small>Try: {{ gap.suggestion }}</small>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-3">
+          <span style="font-size:2rem">✅</span>
+          <p class="text-muted small mt-2 mb-0">All muscle groups trained this week!</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Progressive Overload Tips ─────────────────────────────────────────── -->
+{% if recs.overload_tips %}
+<div class="glass-card mb-4">
+  <div class="card-header-custom">
+    <h5><i class="bi bi-arrow-up-circle me-2" style="color:var(--neon-green)"></i>Progressive Overload Tips</h5>
+  </div>
+  <div class="card-body-custom">
+    <div class="row g-3">
+      {% for tip in recs.overload_tips %}
+      <div class="col-md-6">
+        <div class="ai-card">
+          <div class="ai-title">📈 {{ tip.exercise }}</div>
+          <div class="ai-text mt-1">{{ tip.tip }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="text-center py-2">
+  <a href="{{ url_for('workouts.add') }}" class="btn btn-cyber px-5 py-2">
+    <i class="bi bi-plus me-2"></i>Log a Workout Now
+  </a>
+</div>
+{% endblock %}

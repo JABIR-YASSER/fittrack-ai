@@ -1,0 +1,87 @@
+{% macro render_form(form, action, method='POST') %}
+<form method="{{ method }}" action="{{ action }}" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="row g-3">
+    <!-- Exercise name + category -->
+    <div class="col-md-8">
+      <label class="form-label-cyber" for="exercise">Exercise Name</label>
+      {{ form.exercise(class="form-control-cyber form-control",
+                       id="exercise",
+                       placeholder="e.g. Bench Press") }}
+      {% if form.exercise.errors %}
+        <div class="invalid-feedback d-block">{{ form.exercise.errors[0] }}</div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label-cyber" for="category">Category</label>
+      {{ form.category(class="form-select-cyber form-select", id="category") }}
+    </div>
+
+    <!-- Quick suggestion pills -->
+    <div class="col-12">
+      <label class="form-label-cyber">Quick Select</label>
+      <div id="exercise-suggestions" class="d-flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- Muscle group -->
+    <div class="col-md-6">
+      <label class="form-label-cyber" for="muscle_group">Muscle Group</label>
+      {{ form.muscle_group(class="form-select-cyber form-select", id="muscle_group") }}
+    </div>
+
+    <!-- Date -->
+    <div class="col-md-6">
+      <label class="form-label-cyber" for="date">Date</label>
+      {{ form.date(class="form-control-cyber form-control", id="date") }}
+      {% if form.date.errors %}
+        <div class="invalid-feedback d-block">{{ form.date.errors[0] }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Sets / Reps / Weight -->
+    <div class="col-md-4">
+      <label class="form-label-cyber" for="sets">Sets</label>
+      {{ form.sets(class="form-control-cyber form-control", id="sets", placeholder="e.g. 3") }}
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label-cyber" for="reps">Reps</label>
+      {{ form.reps(class="form-control-cyber form-control", id="reps", placeholder="e.g. 10") }}
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label-cyber" for="weight_kg">Weight (kg)</label>
+      {{ form.weight_kg(class="form-control-cyber form-control", id="weight_kg", placeholder="e.g. 60") }}
+    </div>
+
+    <!-- Duration / Calories -->
+    <div class="col-md-6">
+      <label class="form-label-cyber" for="duration_min">Duration (min)</label>
+      {{ form.duration_min(class="form-control-cyber form-control", id="duration_min", placeholder="Optional") }}
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label-cyber" for="calories">Calories Burned *</label>
+      {{ form.calories(class="form-control-cyber form-control", id="calories", placeholder="e.g. 250") }}
+      {% if form.calories.errors %}
+        <div class="invalid-feedback d-block">{{ form.calories.errors[0] }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Notes -->
+    <div class="col-12">
+      <label class="form-label-cyber" for="notes">Notes</label>
+      {{ form.notes(class="form-control-cyber form-control", id="notes",
+                    rows=3, placeholder="How did it feel? Any PRs?") }}
+    </div>
+  </div>
+
+  <hr class="cyber-divider">
+  <div class="d-flex gap-2">
+    {{ form.submit(class="btn btn-cyber px-4") }}
+    <a href="{{ url_for('workouts.index') }}" class="btn btn-cyber-outline">Cancel</a>
+  </div>
+</form>
+{% endmacro %}

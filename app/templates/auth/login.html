@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Login — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card fade-in-up">
+
+    <div class="auth-logo">
+      <div class="logo-icon">⚡</div>
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-subtitle">Sign in to your FitTrack AI account</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        <label class="form-label-cyber" for="email">Email</label>
+        {{ form.email(class="form-control-cyber form-control",
+                      id="email",
+                      placeholder="you@example.com",
+                      autocomplete="email") }}
+        {% if form.email.errors %}
+          <div class="invalid-feedback d-block">{{ form.email.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-cyber" for="password">Password</label>
+        {{ form.password(class="form-control-cyber form-control",
+                         id="password",
+                         placeholder="••••••••",
+                         autocomplete="current-password") }}
+        {% if form.password.errors %}
+          <div class="invalid-feedback d-block">{{ form.password.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-4 d-flex align-items-center justify-content-between">
+        <div class="form-check">
+          {{ form.remember_me(class="form-check-input", id="remember_me") }}
+          <label class="form-check-label text-muted small" for="remember_me">Remember me</label>
+        </div>
+      </div>
+
+      <div class="d-grid">
+        {{ form.submit(class="btn btn-cyber w-100 py-2") }}
+      </div>
+    </form>
+
+    <hr class="cyber-divider">
+
+    <p class="text-center text-muted small mb-0">
+      Don't have an account?
+      <a href="{{ url_for('auth.register') }}" class="text-decoration-none" style="color: var(--accent-light)">
+        Create one for free
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

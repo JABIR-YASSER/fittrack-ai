@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">Hello, <strong style="color:var(--accent-light)">{{ current_user.username }}</strong> 👋</p>
+</div>
+
+<!-- ── Notifications ──────────────────────────────────────────────────────── -->
+{% for notif in notifications %}
+<div class="alert alert-{{ notif.type }} alert-dismissible auto-dismiss mb-2" role="alert">
+  {{ notif.icon }} <strong>{{ notif.title }}</strong> — {{ notif.message }}
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endfor %}
+
+<!-- ── Stat Cards ──────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card fade-in-up">
+      <div class="stat-icon purple">🏋️</div>
+      <div class="stat-value" data-counter="{{ total_workouts }}">{{ total_workouts }}</div>
+      <div class="stat-label">Total Workouts</div>
+      <div class="stat-delta"><i class="bi bi-arrow-up-short"></i>{{ week_workouts }} this week</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card fade-in-up animate-delay-1">
+      <div class="stat-icon green">🔥</div>
+      <div class="stat-value" data-counter="{{ total_calories }}">{{ total_calories }}</div>
+      <div class="stat-label">Total Calories</div>
+      <div class="stat-delta"><i class="bi bi-arrow-up-short"></i>{{ week_calories }} kcal this week</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card fade-in-up animate-delay-2">
+      <div class="stat-icon orange">⚡</div>
+      <div class="stat-value">{{ streak }}</div>
+      <div class="stat-label">Day Streak</div>
+      <div class="stat-delta">
+        {% if streak >= 7 %}🔥 On fire!{% elif streak >= 3 %}Keep going!{% elif streak == 0 %}Start today!{% else %}{{ streak }} days{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card fade-in-up animate-delay-3">
+      <div class="stat-icon cyan">🏆</div>
+      <div class="stat-value">{{ unlocked_achievements|length }}</div>
+      <div class="stat-label">Badges Earned</div>
+      <div class="stat-delta">
+        <a href="{{ url_for('achievements.index') }}" style="color:var(--accent-light);text-decoration:none">View all →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row ──────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-bar-chart-line me-2"></i>Calories — Last 30 Days</h5>
+        <a href="{{ url_for('workouts.add') }}" class="btn btn-cyber btn-sm">
+          <i class="bi bi-plus me-1"></i>Log Workout
+        </a>
+      </div>
+      <div class="card-body-custom">
+        <div class="chart-wrapper"><canvas id="caloriesChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-pie-chart me-2"></i>Workout Split</h5>
+      </div>
+      <div class="card-body-custom">
+        <div class="chart-wrapper"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Weekly Comparison + Personal Records ──────────────────────────────── -->
+<div class="row g-3 mb-4">
+
+  <!-- Weekly bar chart -->
+  <div class="col-lg-7">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-bar-chart me-2"></i>8-Week Volume Comparison</h5>
+      </div>
+      <div class="card-body-custom">
+        <div class="chart-wrapper"><canvas id="weeklyChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personal Records -->
+  <div class="col-lg-5">
+    <div class="glass-card h-100">
+      <div class="card-header-custom">
+        <h5><i class="bi bi-award me-2" style="color:var(--neon-green)"></i>Personal Records</h5>
+      </div>
+      <div class="card-body-custom p-0">
+        {% if personal_records %}
+        <table class="table-cyber w-100">
+          <thead>
+            <tr><th>Exercise</th><th>Best Weight</th><th>Best Volume</th></tr>
+          </thead>
+          <tbody>
+            {% for pr in personal_records %}
+            <tr>
+              <td>{{ pr.exercise }}</td>
+              <td>{{ (pr.weight|string + ' kg') if pr.weight else '—' }}</td>
+              <td>🏆 {{ pr.volume|int }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-4 text-muted small">
+          Add strength workouts with weight to see your PRs!
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Achievements Preview ──────────────────────────────────────────────── -->
+{% if unlocked_achievements %}
+<div class="glass-card mb-4">
+  <div class="card-header-custom">
+    <h5><i class="bi bi-trophy me-2" style="color:var(--warning)"></i>Recent Badges</h5>
+    <a href="{{ url_for('achievements.index') }}" class="btn-cyber-outline btn btn-sm">View all</a>
+  </div>
+  <div class="card-body-custom">
+    <div class="d-flex flex-wrap gap-3">
+      {% for a in unlocked_achievements %}
+      <div class="text-center" style="min-width:70px">
+        <div style="font-size:2rem; filter:drop-shadow(0 0 6px var(--accent))">{{ a.icon }}</div>
+        <small class="text-muted d-block mt-1" style="font-size:0.7rem">{{ a.name }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Recent Workouts ────────────────────────────────────────────────────── -->
+<div class="glass-card">
+  <div class="card-header-custom">
+    <h5><i class="bi bi-clock-history me-2"></i>Recent Workouts</h5>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('exports.export_csv') }}" class="btn btn-sm btn-cyber-outline">
+        <i class="bi bi-filetype-csv me-1 text-success"></i>CSV
+      </a>
+      <a href="{{ url_for('exports.export_pdf') }}" class="btn btn-sm btn-cyber-outline">
+        <i class="bi bi-file-pdf me-1 text-danger"></i>PDF
+      </a>
+      <a href="{{ url_for('workouts.index') }}" class="btn-cyber-outline btn btn-sm">All</a>
+    </div>
+  </div>
+  <div class="card-body-custom p-0">
+    {% if recent %}
+    <div class="table-responsive">
+      <table class="table-cyber w-100">
+        <thead>
+          <tr><th>Exercise</th><th>Category</th><th>Sets × Reps</th><th>Calories</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for w in recent %}
+          <tr>
+            <td>{{ w.exercise }}</td>
+            <td><span class="badge-cyber badge-{{ w.category }}">{{ w.category }}</span></td>
+            <td>{{ w.sets or '—' }} × {{ w.reps or '—' }}</td>
+            <td>🔥 {{ w.calories }}</td>
+            <td>{{ w.date.strftime('%b %d, %Y') }}</td>
+            <td>
+              <a href="{{ url_for('workouts.edit', workout_id=w.id) }}"
+                 class="btn-cyber-outline btn btn-sm py-1 px-2">
+                <i class="bi bi-pencil"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <div style="font-size:3rem; margin-bottom:1rem">🏋️</div>
+      <p class="text-muted">No workouts yet.</p>
+      <a href="{{ url_for('workouts.add') }}" class="btn btn-cyber mt-2">Log Your First Workout</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const CALORIES_DATA   = {{ calories_chart|safe }};
+  const CATEGORY_DATA   = {{ category_data|safe }};
+  const WEEKLY_DATA     = {{ weekly_monthly|safe }};
+
+  initCaloriesChart('caloriesChart', CALORIES_DATA);
+  initCategoryChart('categoryChart', CATEGORY_DATA);
+  initWeeklyChart('weeklyChart', WEEKLY_DATA);
+</script>
+{% endblock %}

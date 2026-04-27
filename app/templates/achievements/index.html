@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Achievements — FitTrack AI{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+  <div>
+    <h1 class="page-title"><i class="bi bi-trophy me-2"></i>Achievements</h1>
+    <p class="page-subtitle">{{ unlocked_count }} / {{ total }} badges unlocked</p>
+  </div>
+  <div class="text-end">
+    <div class="stat-value" style="color:var(--accent-light)">{{ unlocked_count }}</div>
+    <div class="stat-label">Unlocked</div>
+  </div>
+</div>
+
+<!-- Newly unlocked toast -->
+{% if newly_unlocked %}
+<div class="mb-4">
+  {% for a in newly_unlocked %}
+  <div class="alert alert-success d-flex align-items-center gap-3 auto-dismiss">
+    <span style="font-size:1.8rem">{{ a.icon }}</span>
+    <div>
+      <strong>Achievement Unlocked!</strong> {{ a.name }}<br>
+      <small class="text-muted">{{ a.description }}</small>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Progress bar -->
+<div class="glass-card mb-4">
+  <div class="card-body-custom">
+    <div class="d-flex justify-content-between mb-2">
+      <span class="text-muted small">Overall Progress</span>
+      <span class="text-muted small">{{ ((unlocked_count / total) * 100)|int }}%</span>
+    </div>
+    <div class="progress-cyber">
+      <div class="progress-bar-cyber"
+           style="width: {{ ((unlocked_count / total) * 100)|int }}%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Badge Grid -->
+<div class="row g-3">
+  {% for a in achievements %}
+  <div class="col-6 col-md-4 col-lg-3 fade-in-up">
+    <div class="glass-card h-100 text-center
+                {% if a.unlocked %}achievement-unlocked{% else %}achievement-locked{% endif %}">
+      <div class="card-body-custom py-4">
+        <div class="achievement-icon mb-3
+                    {% if a.unlocked %}badge-glow-{{ a.color }}{% endif %}">
+          {{ a.icon }}
+        </div>
+        <div class="achievement-name fw-semibold">{{ a.name }}</div>
+        <div class="achievement-desc text-muted small mt-1">{{ a.description }}</div>
+        {% if a.unlocked %}
+        <div class="mt-2">
+          <span class="badge-cyber badge-cardio">
+            <i class="bi bi-check-circle me-1"></i>Unlocked
+          </span>
+        </div>
+        {% if a.unlocked_at %}
+        <div class="text-muted" style="font-size:0.72rem; margin-top:0.4rem">
+          {{ a.unlocked_at.strftime('%d %b %Y') }}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="mt-2">
+          <span style="color:var(--text-muted);font-size:0.75rem">🔒 Locked</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.achievement-icon { font-size: 2.5rem; }
+.achievement-name { font-size: 0.95rem; color: var(--text-primary); }
+.achievement-locked { opacity: 0.45; filter: grayscale(1); }
+.achievement-unlocked { border-color: rgba(99,102,241,0.4) !important; }
+.badge-glow-green  { filter: drop-shadow(0 0 8px var(--neon-green)); }
+.badge-glow-purple { filter: drop-shadow(0 0 8px var(--accent)); }
+.badge-glow-orange { filter: drop-shadow(0 0 8px var(--neon-orange)); }
+.badge-glow-cyan   { filter: drop-shadow(0 0 8px var(--neon-cyan)); }
+.badge-glow-yellow { filter: drop-shadow(0 0 8px #f59e0b); }
+.badge-glow-red    { filter: drop-shadow(0 0 8px #ef4444); }
+</style>
+{% endblock %}
